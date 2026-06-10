@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InquiryMate — 과제탐구 AI 길잡이</title>
+<meta name="description" content="고등학생이 혼자서도 끝까지 완성하는 진학용 과제탐구 AI 앱">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0D9488;--teal-l:#CCFBF1;--teal-m:#14B8A6;--teal-d:#0F766E;--teal-deep:#134E4A;
+  --indigo:#4F46E5;--indigo-l:#EEF2FF;--indigo-m:#6366F1;
+  --amber:#D97706;--amber-l:#FEF3C7;
+  --rose:#E11D48;--rose-l:#FFE4E6;
+  --ink:#0F172A;--ink2:#1E293B;--ink3:#334155;
+  --muted:#64748B;--muted2:#94A3B8;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --surf:#F8FAFC;--white:#FFFFFF;
+  --fd:'Gowun Batang',Georgia,serif;
+  --fb:'Noto Sans KR',-apple-system,sans-serif;
+  --r:8px;--rl:14px;--rxl:20px;
+  --sh:0 4px 16px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.06);
+  --shl:0 20px 40px rgba(15,23,42,.12),0 8px 16px rgba(15,23,42,.08);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);color:var(--ink);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-size:18px;font-weight:700;color:var(--ink);text-decoration:none}
+.logo-mark{width:30px;height:30px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:18px;height:18px;color:white}
+.nav-links{display:flex;align-items:center;gap:1.5rem}
+.nav-links a{font-size:14px;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.btn-nav{padding:8px 20px;border-radius:20px;background:var(--teal);color:white;font-size:14px;font-family:var(--fb);font-weight:500;border:none;cursor:pointer;transition:all .2s}
+.btn-nav:hover{background:var(--teal-d);transform:translateY(-1px)}
+
+/* ── HERO ── */
+#page-landing{overflow-x:hidden}
+.hero{min-height:100vh;padding-top:60px;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#F0FDFA 0%,#ECFDF5 40%,#F0F9FF 100%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(13,148,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(13,148,136,.06) 1px,transparent 1px);background-size:60px 60px}
+.hero-inner{flex:1;max-width:560px;padding:5rem 2rem 4rem 10vw;position:relative;z-index:2;animation:fadeUp .7s ease both}
+.hero-badge{display:inline-block;padding:4px 14px;border-radius:20px;background:var(--teal-l);color:var(--teal-d);font-size:12px;font-weight:500;letter-spacing:.05em;margin-bottom:1.5rem}
+.hero-title{font-family:var(--fd);font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:700;line-height:1.2;color:var(--ink);margin-bottom:1.25rem;letter-spacing:-.02em}
+.hero-title em{font-style:normal;color:var(--teal);border-bottom:3px solid var(--teal)}
+.hero-desc{font-size:16px;color:var(--muted);line-height:1.8;margin-bottom:2rem;max-width:440px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:2.5rem}
+.btn-hero{display:flex;align-items:center;gap:8px;padding:13px 28px;border-radius:var(--rl);background:var(--teal);color:white;font-size:15px;font-family:var(--fb);font-weight:500;border:none;cursor:pointer;transition:all .25s;box-shadow:0 4px 14px rgba(13,148,136,.35)}
+.btn-hero:hover{background:var(--teal-d);transform:translateY(-2px);box-shadow:0 8px 20px rgba(13,148,136,.4)}
+.btn-ghost{padding:13px 24px;border-radius:var(--rl);background:transparent;color:var(--ink);font-size:15px;font-family:var(--fb);font-weight:500;border:1.5px solid var(--border2);cursor:pointer;transition:all .2s}
+.btn-ghost:hover{background:var(--white);border-color:var(--teal);color:var(--teal)}
+.hero-stats{display:flex;align-items:center;gap:1.5rem}
+.stat-num{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--teal-d);line-height:1}
+.stat-label{font-size:12px;color:var(--muted);margin-top:3px}
+.stat-div{width:1px;height:36px;background:var(--border2)}
+.hero-visual{flex:0 0 auto;width:340px;padding:4rem 8vw 4rem 2rem;position:relative;z-index:2;animation:fadeUp .7s ease .2s both}
+.app-mockup{background:white;border-radius:var(--rxl);box-shadow:var(--shl);border:1px solid var(--border);overflow:hidden}
+.mock-bar{height:36px;background:var(--surf);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:0 14px}
+.mock-bar span{width:10px;height:10px;border-radius:50%}
+.mock-bar span:nth-child(1){background:#FCA5A5}
+.mock-bar span:nth-child(2){background:#FCD34D}
+.mock-bar span:nth-child(3){background:#6EE7B7}
+.mock-body{padding:1.25rem;display:flex;flex-direction:column;gap:6px}
+.mock-step{padding:8px 12px;border-radius:6px;font-size:13px;color:var(--muted2);background:var(--surf)}
+.mock-step.done{background:var(--teal-l);color:var(--teal-d);font-weight:500}
+.mock-step.active{background:var(--teal);color:white;font-weight:500;animation:mpulse 2s infinite}
+.mock-bubble{margin-top:8px;background:var(--indigo-l);color:var(--indigo);padding:10px 14px;border-radius:12px 12px 12px 4px;font-size:13px;line-height:1.5;border:1px solid rgba(79,70,229,.15)}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.85}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── FEATURES ── */
+.features{padding:100px 2rem;background:var(--ink)}
+.sec-inner{max-width:1100px;margin:0 auto}
+.sec-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-m);font-weight:500;margin-bottom:1rem}
+.sec-title{font-family:var(--fd);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;line-height:1.25;color:white;margin-bottom:3rem}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem}
+.feat-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rl);padding:1.75rem;transition:all .3s}
+.feat-card:hover{background:rgba(255,255,255,.08);transform:translateY(-4px)}
+.feat-icon{width:44px;height:44px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem}
+.feat-icon svg{width:22px;height:22px}
+.fi-teal{background:rgba(13,148,136,.2);color:var(--teal-m)}
+.fi-ind{background:rgba(99,102,241,.2);color:#818CF8}
+.fi-amb{background:rgba(217,119,6,.2);color:#FCD34D}
+.fi-rose{background:rgba(225,29,72,.2);color:#FB7185}
+.feat-card h3{font-size:16px;font-weight:500;color:white;margin-bottom:.75rem}
+.feat-card p{font-size:14px;color:rgba(255,255,255,.55);line-height:1.7}
+
+/* ── STEPS ── */
+.steps-sec{padding:100px 2rem;background:var(--surf)}
+.steps-sec .sec-title{color:var(--ink)}
+.steps-tl{position:relative;display:flex;flex-direction:column;gap:0;margin-top:2rem}
+.tl-line{position:absolute;left:20px;top:24px;bottom:24px;width:2px;background:linear-gradient(to bottom,var(--teal),var(--indigo))}
+.step-row{display:flex;align-items:flex-start;gap:2rem;padding:1.5rem 0;position:relative}
+.step-dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;position:relative;z-index:1;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.1);color:white}
+.sd1,.sd2{background:var(--teal)}
+.sd3,.sd4{background:var(--indigo)}
+.sd5,.sd6{background:var(--ink2)}
+.step-row h4{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;padding-top:8px}
+.step-row p{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* ── CTA ── */
+.cta-sec{padding:100px 2rem;background:linear-gradient(135deg,var(--teal-deep),var(--ink2));text-align:center}
+.cta-sec h2{font-family:var(--fd);font-size:clamp(1.8rem,3.5vw,2.4rem);color:white;margin-bottom:1rem}
+.cta-sec p{color:rgba(255,255,255,.65);font-size:15px;margin-bottom:2rem}
+.btn-cta{display:inline-block;padding:15px 40px;background:var(--teal-m);color:white;font-size:16px;font-family:var(--fb);font-weight:500;border:none;border-radius:var(--rl);cursor:pointer;transition:all .25s;box-shadow:0 4px 20px rgba(20,184,166,.4)}
+.btn-cta:hover{background:var(--teal);transform:translateY(-2px)}
+.footer{padding:2rem;background:var(--ink);border-top:1px solid rgba(255,255,255,.08)}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-size:16px;color:white}
+.footer-copy{font-size:13px;color:rgba(255,255,255,.35)}
+
+/* ── API KEY MODAL ── */
+.modal-bg{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:white;border-radius:var(--rxl);padding:2.5rem 2rem;max-width:460px;width:100%;position:relative;box-shadow:var(--shl);animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:absolute;top:1rem;right:1rem;width:32px;height:32px;border-radius:50%;border:none;background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .2s;font-size:18px;line-height:1}
+.modal-close:hover{background:var(--border);color:var(--ink)}
+.modal-logo-wrap{display:flex;justify-content:center;margin-bottom:1.25rem}
+.modal-logo-wrap .logo-mark{width:48px;height:48px;border-radius:12px}
+.modal-logo-wrap .logo-mark svg{width:26px;height:26px}
+.modal-title{font-family:var(--fd);font-size:22px;text-align:center;color:var(--ink);margin-bottom:6px}
+.modal-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:2rem}
+.apikey-input-wrap{position:relative;margin-bottom:1rem}
+.apikey-input-wrap input{width:100%;padding:11px 44px 11px 14px;border:1.5px solid var(--border);border-radius:var(--rl);font-size:14px;font-family:var(--fb);color:var(--ink);background:var(--surf);transition:border-color .2s}
+.apikey-input-wrap input:focus{outline:none;border-color:var(--teal);background:white}
+.apikey-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;padding:2px}
+.apikey-hint{font-size:12px;color:var(--muted2);line-height:1.6;margin-bottom:1.5rem}
+.apikey-hint a{color:var(--teal);text-decoration:none}
+.apikey-hint a:hover{text-decoration:underline}
+.btn-full{width:100%;padding:12px;border-radius:var(--rl);background:var(--teal);color:white;font-size:15px;font-family:var(--fb);font-weight:500;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-full:hover{background:var(--teal-d)}
+.apikey-saved{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r);background:#F0FDF4;border:1px solid #BBF7D0;font-size:13px;color:#166534;margin-bottom:1rem}
+
+/* ── ONBOARDING ── */
+.ob-step-wrap{min-height:140px}
+.ob-q{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:1rem}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ob-chip{padding:9px 18px;border-radius:20px;font-size:14px;cursor:pointer;border:1.5px solid var(--border);color:var(--muted);transition:all .2s;user-select:none}
+.ob-chip:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.ob-chip.sel{background:var(--teal);border-color:var(--teal);color:white;font-weight:500}
+.ob-nav{display:flex;align-items:center;justify-content:space-between;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.ob-dots{display:flex;gap:6px}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .2s}
+.ob-dot.active{background:var(--teal);width:20px;border-radius:4px}
+.btn-ob-prev,.btn-ob-next{padding:9px 20px;border-radius:var(--r);font-size:14px;font-family:var(--fb);font-weight:500;cursor:pointer;transition:all .2s;border:none}
+.btn-ob-prev{background:var(--surf);color:var(--muted);border:1px solid var(--border)}
+.btn-ob-prev:hover{background:var(--border)}
+.btn-ob-next{background:var(--teal);color:white}
+.btn-ob-next:hover{background:var(--teal-d)}
+
+/* ── APP SHELL ── */
+#page-app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.app-shell{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--ink);display:flex;flex-direction:column;padding:1.25rem 0;overflow-y:auto;transition:transform .3s}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 1.25rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08);color:white}
+.sb-logo .logo-mark{width:26px;height:26px;border-radius:7px}
+.sb-logo .logo-mark svg{width:15px;height:15px}
+.sb-logo-text{font-family:var(--fd);font-weight:700;font-size:16px}
+.sb-course{margin:1rem 1.25rem .5rem;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;width:fit-content}
+.c-basic{background:rgba(13,148,136,.2);color:var(--teal-m)}
+.c-adv{background:rgba(99,102,241,.2);color:#818CF8}
+.sb-user{padding:0 1.25rem 1rem;font-size:12px;color:rgba(255,255,255,.4);line-height:1.6;white-space:pre-line}
+.sb-nav{flex:1;padding:.5rem .75rem;display:flex;flex-direction:column;gap:2px}
+.snav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);cursor:pointer;transition:all .15s;font-size:13px;color:rgba(255,255,255,.45)}
+.snav:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.75)}
+.snav.active{background:rgba(13,148,136,.2);color:var(--teal-m)}
+.snav.done{color:rgba(255,255,255,.6)}
+.snav-num{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.snav.active .snav-num{background:var(--teal);color:white}
+.snav.done .snav-num{background:var(--teal-d);color:white}
+.sb-progress{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}
+.sp-label{font-size:11px;color:rgba(255,255,255,.35);margin-bottom:6px}
+.sp-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.sp-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .4s ease}
+.sp-count{font-size:12px;color:rgba(255,255,255,.45)}
+.sb-home{margin:.5rem .75rem 0;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r);background:none;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4);font-size:13px;font-family:var(--fb);cursor:pointer;transition:all .2s;width:calc(100% - 1.5rem)}
+.sb-home:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.7)}
+
+/* MAIN */
+.app-main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--surf)}
+.app-topbar{height:56px;flex-shrink:0;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1.5rem}
+.topbar-step{font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.topbar-prog{flex:1;display:flex;gap:4px}
+.pp{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .3s}
+.pp.done{background:var(--teal)}
+.pp.active{background:var(--indigo)}
+.topbar-apikey{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;border:none;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.apikey-ok{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+.apikey-no{background:var(--amber-l);color:var(--amber);border:1px solid #FCD34D}
+.app-content{flex:1;overflow-y:auto;padding:1.75rem;max-width:760px}
+
+/* ── STEP UI ── */
+.step-header{margin-bottom:1.5rem}
+.step-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:500;margin-bottom:10px}
+.sb-basic{background:var(--teal-l);color:var(--teal-d)}
+.sb-adv{background:var(--indigo-l);color:var(--indigo)}
+.step-title{font-family:var(--fd);font-size:22px;color:var(--ink);margin-bottom:6px}
+.step-desc{font-size:14px;color:var(--muted);line-height:1.7}
+.card{background:white;border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem}
+.card-label{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.card-label-text{display:flex;align-items:center;gap:6px}
+
+/* AI-ASSISTED TEXTAREA */
+.ta-wrap{position:relative}
+.ta-wrap textarea{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-size:14px;font-family:var(--fb);resize:vertical;min-height:90px;color:var(--ink);background:var(--surf);line-height:1.7;transition:border-color .2s;padding-bottom:44px}
+.ta-wrap textarea:focus{outline:none;border-color:var(--teal);background:white}
+.ta-toolbar{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center}
+.ta-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:14px;font-size:11px;font-family:var(--fb);font-weight:500;cursor:pointer;border:1px solid;transition:all .2s;white-space:nowrap}
+.ta-btn-ai{background:var(--teal-l);border-color:var(--teal-m);color:var(--teal-d)}
+.ta-btn-ai:hover{background:var(--teal);color:white;border-color:var(--teal)}
+.ta-btn-ai:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.ta-charcount{margin-left:auto;font-size:11px;color:var(--muted2)}
+.card-hint{font-size:12px;color:var(--muted2);margin-top:8px}
+
+/* AI Inline Result */
+.ai-result-inline{margin-top:10px;padding:12px 14px;background:linear-gradient(135deg,#F0FDFA,#ECFDF5);border:1px solid rgba(13,148,136,.25);border-radius:var(--r);font-size:14px;line-height:1.8;color:var(--ink3);white-space:pre-wrap}
+.ai-result-label{font-size:11px;font-weight:500;color:var(--teal-d);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.btn-apply{font-size:11px;padding:3px 10px;border-radius:10px;background:var(--teal);color:white;border:none;cursor:pointer;font-family:var(--fb)}
+.btn-apply:hover{background:var(--teal-d)}
+
+/* CHIPS */
+.chips-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 14px;border-radius:20px;font-size:13px;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.chip.sel{background:var(--teal);border-color:var(--teal);color:white;font-weight:500}
+
+/* TOPIC CARDS */
+.topics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:.75rem}
+.topic-card{border:1.5px solid var(--border);border-radius:var(--rl);padding:1rem;cursor:pointer;transition:all .2s}
+.topic-card:hover{border-color:var(--teal);box-shadow:0 4px 12px rgba(13,148,136,.12)}
+.topic-card.sel{border-color:var(--teal);background:linear-gradient(135deg,#F0FDFA,#ECFDF5)}
+.tc-num{width:22px;height:22px;border-radius:50%;background:var(--surf);font-size:11px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.topic-card.sel .tc-num{background:var(--teal);color:white}
+.tc-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:5px;line-height:1.4}
+.tc-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.tc-diff{margin-top:8px;font-size:11px;padding:2px 8px;border-radius:10px;display:inline-block}
+.diff-상{background:var(--rose-l);color:var(--rose)}
+.diff-중{background:var(--amber-l);color:var(--amber)}
+.diff-하{background:var(--teal-l);color:var(--teal-d)}
+.topic-selected-display{background:linear-gradient(90deg,var(--teal-l),#EFF6FF);border:1px solid rgba(13,148,136,.25);border-radius:var(--r);padding:10px 14px;font-size:14px;color:var(--teal-deep);font-weight:500}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:1rem}
+.btn-ai-main{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--r);border:1px solid var(--teal);background:var(--teal-l);color:var(--teal-d);font-size:13px;font-family:var(--fb);font-weight:500;cursor:pointer;transition:all .2s}
+.btn-ai-main:hover{background:var(--teal);color:white}
+.btn-ai-main:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn-next{display:inline-flex;align-items:center;gap:6px;padding:9px 22px;border-radius:var(--r);border:none;background:var(--ink);color:white;font-size:13px;font-family:var(--fb);font-weight:500;cursor:pointer;transition:all .2s}
+.btn-next:hover{background:var(--ink2);transform:translateX(2px)}
+
+/* OUTPUT */
+.out-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1rem;gap:0;overflow-x:auto}
+.out-tab{padding:10px 18px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;font-family:var(--fb)}
+.out-tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+.out-tab:hover:not(.active){color:var(--ink)}
+.out-box{background:white;border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;min-height:220px;font-size:14px;line-height:1.9;white-space:pre-wrap;color:var(--ink3)}
+.dl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem}
+.btn-dl{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:1px solid var(--border);background:white;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;font-family:var(--fb)}
+.btn-dl:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+
+/* ── CHAT PANEL ── */
+.chat-panel{width:272px;flex-shrink:0;background:white;border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.cp-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.cp-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:aiGlow 2s ease infinite}
+@keyframes aiGlow{0%,100%{box-shadow:0 0 0 0 rgba(13,148,136,.4)}50%{box-shadow:0 0 0 4px rgba(13,148,136,0)}}
+.cp-sub{font-size:12px;color:var(--muted2)}
+.cp-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px}
+.cm{font-size:13px;line-height:1.7;padding:10px 12px;border-radius:12px;max-width:100%}
+.cm-ai{background:var(--surf);color:var(--ink3);border-radius:4px 12px 12px 12px}
+.cm-user{background:var(--teal);color:white;align-self:flex-end;border-radius:12px 4px 12px 12px}
+.cm-think{color:var(--muted2);font-style:italic;font-size:13px}
+.cp-input{padding:.75rem;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;align-items:flex-end}
+.cp-input textarea{flex:1;padding:8px 12px;font-size:13px;font-family:var(--fb);border:1px solid var(--border);border-radius:var(--r);resize:none;color:var(--ink);background:var(--surf);line-height:1.5;transition:border-color .2s}
+.cp-input textarea:focus{outline:none;border-color:var(--teal);background:white}
+.cp-send{width:36px;height:36px;border-radius:var(--r);background:var(--teal);color:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.cp-send:hover{background:var(--teal-d)}
+.cp-send svg{width:16px;height:16px}
+
+/* QUICK PROMPTS */
+.quick-prompts{padding:.5rem .75rem;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:4px}
+.qp{font-size:11px;padding:4px 10px;border-radius:12px;background:var(--surf);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;font-family:var(--fb)}
+.qp:hover{background:var(--teal-l);border-color:var(--teal-m);color:var(--teal-d)}
+
+/* SPINNER */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:rot .7s linear infinite;flex-shrink:0}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* MOBILE BOTTOM NAV */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;background:white;border-top:1px solid var(--border);padding:.5rem;gap:.25rem;justify-content:space-around}
+.mnav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:var(--r);cursor:pointer;border:none;background:none;font-size:10px;color:var(--muted);font-family:var(--fb);transition:all .2s}
+.mnav-btn.active{color:var(--teal)}
+.mnav-btn svg{width:20px;height:20px}
+.mobile-chat-panel{display:none;position:fixed;bottom:56px;left:0;right:0;top:56px;z-index:140;background:white;flex-direction:column;border-top:1px solid var(--border)}
+
+@media(max-width:900px){
+  .hero{flex-direction:column;text-align:center}
+  .hero-inner{max-width:100%;padding:5rem 1.5rem 2rem}
+  .hero-visual{width:100%;padding:0 1.5rem 3rem;max-width:320px;margin:0 auto}
+  .hero-stats{justify-content:center}
+  .hero-btns{justify-content:center}
+  .sidebar{display:none}
+  .chat-panel{display:none}
+  .app-content{padding:1rem}
+  .mobile-nav{display:flex}
+  .topics-grid{grid-template-columns:1fr}
+  #page-app{padding-bottom:56px}
+}
+@media(max-width:600px){
+  .feat-grid{grid-template-columns:1fr}
+  .nav-links a{display:none}
+}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ── GOOGLE LOGIN ── */
+#page-login{position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,#F0FDFA 0%,#ECFDF5 40%,#F0F9FF 100%);display:flex;align-items:center;justify-content:center;padding:1rem}
+.login-card{background:white;border-radius:24px;padding:2.5rem 2rem;max-width:400px;width:100%;box-shadow:0 20px 40px rgba(15,23,42,.12),0 8px 16px rgba(15,23,42,.08);text-align:center;animation:slideUp .4s ease}
+.login-logo-wrap{display:flex;justify-content:center;margin-bottom:1.5rem}
+.login-logo{width:64px;height:64px;background:var(--teal);border-radius:18px;display:flex;align-items:center;justify-content:center}
+.login-logo svg{width:36px;height:36px;color:white}
+.login-title{font-family:var(--fd);font-size:26px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.login-sub{font-size:15px;color:var(--muted);margin-bottom:2rem;line-height:1.6}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:13px 24px;border-radius:12px;border:1.5px solid var(--border2);background:white;font-size:15px;font-family:var(--fb);font-weight:500;color:var(--ink);cursor:pointer;transition:all .2s;margin-bottom:12px}
+.btn-google:hover{border-color:var(--teal);background:#F0FDFA;transform:translateY(-1px);box-shadow:0 4px 12px rgba(13,148,136,.15)}
+.btn-google:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.google-icon{width:22px;height:22px;flex-shrink:0}
+.login-terms{font-size:12px;color:var(--muted2);line-height:1.6}
+.login-divider{display:flex;align-items:center;gap:12px;margin:1rem 0;color:var(--muted2);font-size:13px}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.login-loading{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1rem 0}
+.login-loading .spin{width:32px;height:32px;border-width:3px}
+.login-error{padding:10px 14px;border-radius:var(--r);background:#FCEBEB;border:1px solid #F09595;font-size:13px;color:#A32D2D;margin-bottom:1rem;display:none}
+
+/* 로그인 후 앱 상단 유저 정보 */
+.user-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--teal-l)}
+.user-name{font-size:13px;color:var(--muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-logout{padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:white;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--fb);transition:all .2s}
+.btn-logout:hover{border-color:var(--rose);color:var(--rose)}
+.topbar-user{display:flex;align-items:center;gap:8px;margin-left:auto}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOADING ═══════════════ -->
+<div id="page-loading">
+  <div class="load-logo">
+    <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </div>
+  <div class="load-text">InquiryMate</div>
+  <div class="load-sub">로그인 상태 확인 중...</div>
+</div>
+
+<!-- ═══════════════ FIREBASE SDK ═══════════════ -->
+<script type="module">
+  import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import{getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+  const firebaseConfig={
+    apiKey:"AIzaSyBqnGSgUSntTU7kq7XwBWB2J7NMXXChiUM",
+    authDomain:"inquirymate-65e89.firebaseapp.com",
+    projectId:"inquirymate-65e89",
+    storageBucket:"inquirymate-65e89.firebasestorage.app",
+    messagingSenderId:"33651121142",
+    appId:"1:33651121142:web:477657e939f9d89a2385d7"
+  };
+
+  const app=initializeApp(firebaseConfig);
+  const auth=getAuth(app);
+  const provider=new GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+
+  // 전역으로 내보내기
+  window._fbAuth=auth;
+  window._fbProvider=provider;
+  window._fbSignIn=()=>signInWithRedirect(auth,provider);
+  // Handle redirect result on page load
+  getRedirectResult(auth).then((result)=>{
+    if(result&&result.user){
+      // redirect login succeeded - onAuthStateChanged will handle it
+    }
+  }).catch((error)=>{
+    if(error.code!=='auth/no-current-user'){
+      console.error('Redirect error:',error.code);
+    }
+  });
+  window._fbSignOut=()=>signOut(auth);
+
+  // 로그인 상태 감시
+  onAuthStateChanged(auth,(user)=>{
+    // Hide loading screen
+    const loading = document.getElementById('page-loading');
+    if(loading) loading.style.display='none';
+    
+    if(user){
+      window._fbUser=user;
+      document.getElementById('page-login').classList.add('hidden');
+      // 로그인 완료 후 랜딩 페이지 표시
+      document.getElementById('page-landing').style.display='';
+      updateUserUI(user);
+    }else{
+      window._fbUser=null;
+      // 모든 페이지 숨기고 로그인 화면 표시
+      document.getElementById('page-landing').style.display='none';
+      document.getElementById('page-app').classList.add('hidden');
+      document.getElementById('page-login').classList.remove('hidden');
+    }
+  });
+
+  function updateUserUI(user){
+    // 상단바 유저 정보 업데이트
+    const wrap=document.getElementById('topbar-user-wrap');
+    if(wrap){
+      wrap.innerHTML=`
+        <div class="topbar-user">
+          <img class="user-avatar" src="${user.photoURL||''}" onerror="this.style.display='none'" alt="">
+          <span class="user-name">${user.displayName||user.email}</span>
+          <button class="btn-logout" onclick="window._fbSignOut()">로그아웃</button>
+        </div>`;
+    }
+    // 사이드바 유저 정보
+    const sbUser=document.getElementById('sb-user');
+    if(sbUser&&window.S){
+      // 유저 이름을 사이드바에도 반영
+    }
+  }
+</script>
+
+<!-- ═══════════════ LOGIN PAGE ═══════════════ -->
+<div id="page-login">
+  <div class="login-card">
+    <div class="login-logo-wrap">
+      <div class="login-logo">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="login-title">InquiryMate</div>
+    <div class="login-sub">고등학생이 혼자서도 끝까지 완성하는<br>진학용 과제탐구 AI 길잡이</div>
+    <div class="login-error" id="login-error"></div>
+    <button class="btn-google" id="btn-google-login" onclick="doGoogleLogin()">
+      <svg class="google-icon" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Google 계정으로 시작하기
+    </button>
+    <div class="login-terms">로그인하면 서비스 이용약관 및 개인정보처리방침에<br>동의하는 것으로 간주됩니다</div>
+  </div>
+</div>
+
+<!-- ═══════════════ LANDING ═══════════════ -->
+<div id="page-landing" style="display:none">
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#" onclick="return false">
+      <div class="logo-mark"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      InquiryMate
+    </a>
+    <div class="nav-links">
+      <a href="#features" onclick="smoothTo('features')">기능</a>
+      <a href="#steps" onclick="smoothTo('steps')">탐구 단계</a>
+      <button class="btn-nav" onclick="onLandingStart()">무료로 시작하기</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">✦ AI 과제탐구 플랫폼</div>
+    <h1 class="hero-title">혼자서도<br><em>끝까지</em> 완성하는<br>과제탐구</h1>
+    <p class="hero-desc">6단계 AI 길잡이가 주제 선정부터 생기부·자소서·면접 Q&A까지 한 번에 완성시켜 드립니다</p>
+    <div class="hero-btns">
+      <button class="btn-hero" onclick="onLandingStart()">지금 탐구 시작하기 →</button>
+      <button class="btn-ghost" onclick="smoothTo('features')">기능 살펴보기</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">6</div><div class="stat-label">단계 완성</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-num">4</div><div class="stat-label">종 산출물 자동생성</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-num">AI</div><div class="stat-label">답변 작성 보조</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="app-mockup">
+      <div class="mock-bar"><span></span><span></span><span></span></div>
+      <div class="mock-body">
+        <div class="mock-step done">✓ 주제 선정</div>
+        <div class="mock-step done">✓ 탐구 질문 정교화</div>
+        <div class="mock-step active">● 자료 조사 중...</div>
+        <div class="mock-step">○ 탐구 수행</div>
+        <div class="mock-step">○ 보고서 작성</div>
+        <div class="mock-step">○ 진학 산출물</div>
+        <div class="mock-bubble">이 자료에서 어떤 패턴을 발견했나요? 🔍</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="features">
+  <div class="sec-inner">
+    <div class="sec-label">왜 InquiryMate인가요</div>
+    <h2 class="sec-title">탐구의 막막함을<br>설레는 여정으로</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon fi-teal"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><h3>AI가 정답을 주지 않아요</h3><p>답을 대신 써주는 게 아니라 "다음 질문"을 던져 학생 스스로 길을 찾게 합니다.</p></div>
+      <div class="feat-card"><div class="feat-icon fi-ind"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><h3>AI 답변 작성 보조</h3><p>각 입력창에서 AI 초안 생성 버튼을 눌러 막힐 때마다 즉시 도움을 받을 수 있어요.</p></div>
+      <div class="feat-card"><div class="feat-icon fi-amb"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>산출물 4종 자동 생성</h3><p>탐구 완료 시 생기부 요약문·자소서 문단·면접 Q&A·정식 보고서가 동시에 만들어집니다.</p></div>
+      <div class="feat-card"><div class="feat-icon fi-rose"><svg viewBox="0 0 24 24" fill="none"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>기초 & 심화 두 코스</h3><p>탐구 경험에 따라 기초(스캐폴딩)와 심화(비판적 코칭) 코스가 자동 배정됩니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="steps" class="steps-sec">
+  <div class="sec-inner">
+    <div class="sec-label">탐구 프로세스</div>
+    <h2 class="sec-title">6단계로 완성하는<br>진학용 탐구</h2>
+    <div class="steps-tl">
+      <div class="tl-line"></div>
+      <div class="step-row"><div class="step-dot sd1">1</div><div><h4>주제 선정</h4><p>관심사 입력 → AI가 5가지 주제 후보 추천 → 학생 선택</p></div></div>
+      <div class="step-row"><div class="step-dot sd2">2</div><div><h4>탐구 질문 정교화</h4><p>"왜?·어떻게?" 반복으로 구체적 질문 도출 + AI 피드백</p></div></div>
+      <div class="step-row"><div class="step-dot sd3">3</div><div><h4>자료 조사</h4><p>신뢰도 높은 자료 탐색 → 핵심 요약 → AI 자료 분석</p></div></div>
+      <div class="step-row"><div class="step-dot sd4">4</div><div><h4>탐구 수행</h4><p>설문·관찰·실험·인터뷰 중 선택 → 탐구 일지 기록</p></div></div>
+      <div class="step-row"><div class="step-dot sd5">5</div><div><h4>보고서 작성</h4><p>서론·본론·결론 구조 + AI 초안 작성 보조 + 첨삭</p></div></div>
+      <div class="step-row"><div class="step-dot sd6">6</div><div><h4>진학 산출물</h4><p>생기부·자소서·면접Q&A·보고서 4종 자동 생성 & 다운로드</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-sec">
+  <div><h2>지금 바로 탐구를 시작해보세요</h2><p>AI에게 좋은 질문을 던지며 스스로 답을 찾아가는 시대</p><button class="btn-cta" onclick="onLandingStart()">무료로 시작하기 →</button></div>
+</section>
+<footer class="footer"><div class="footer-inner"><div class="footer-logo"><div class="logo-mark" style="width:26px;height:26px;border-radius:7px"><svg viewBox="0 0 20 20" fill="none" style="width:15px;height:15px;color:white"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>InquiryMate</div><p class="footer-copy">© 2026 InquiryMate · 인베스트교육개발원 · Powered by Claude AI</p></div></footer>
+</div>
+
+<!-- ═══════════════ API KEY MODAL ═══════════════ -->
+<div id="modal-apikey" class="modal-bg hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-apikey')">✕</button>
+    <div class="modal-logo-wrap"><div class="logo-mark" style="width:48px;height:48px;border-radius:12px"><svg viewBox="0 0 20 20" fill="none" style="width:26px;height:26px;color:white"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+    <h2 class="modal-title" id="apikey-modal-title">시작 전, API Key 설정</h2>
+    <p class="modal-sub">Anthropic Claude API Key를 입력하면 AI 기능이 활성화됩니다</p>
+    <div id="apikey-saved-notice" class="apikey-saved hidden">✓ API Key가 저장되어 있어요! 바로 계속할 수 있습니다.</div>
+    <div class="apikey-input-wrap">
+      <input type="password" id="apikey-input" placeholder="sk-ant-api03-..." autocomplete="off">
+      <button class="apikey-toggle" onclick="toggleApiKeyVis()" title="보기/숨기기">👁</button>
+    </div>
+    <p class="apikey-hint">API Key는 브라우저에만 저장되며 외부로 전송되지 않습니다.<br>
+    발급: <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> → API Keys → Create Key</p>
+    <button class="btn-full" id="apikey-confirm-btn" onclick="confirmApiKey()">
+      <svg viewBox="0 0 20 20" fill="none" style="width:16px;height:16px"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/></svg>
+      확인 후 시작하기
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ ONBOARDING MODAL ═══════════════ -->
+<div id="modal-onboard" class="modal-bg hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-onboard')">✕</button>
+    <div class="modal-logo-wrap"><div class="logo-mark" style="width:48px;height:48px;border-radius:12px"><svg viewBox="0 0 20 20" fill="none" style="width:26px;height:26px;color:white"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+    <h2 class="modal-title">탐구 시작 전 잠깐!</h2>
+    <p class="modal-sub">나에게 맞는 코스를 찾아드릴게요</p>
+    <div class="ob-step-wrap">
+      <div id="ob1"><div class="ob-q">학년이 어떻게 되나요?</div><div class="ob-chips" id="cg"><div class="ob-chip" data-v="1">고1</div><div class="ob-chip" data-v="2">고2</div><div class="ob-chip" data-v="3">고3</div></div></div>
+      <div id="ob2" class="hidden"><div class="ob-q">학교 유형은?</div><div class="ob-chips" id="cs"><div class="ob-chip" data-v="일반고">일반고</div><div class="ob-chip" data-v="과학고">과학고</div><div class="ob-chip" data-v="영재고">영재고</div><div class="ob-chip" data-v="특목·자사고">특목·자사고</div></div></div>
+      <div id="ob3" class="hidden"><div class="ob-q">관심 분야를 골라주세요 (최대 2개)</div><div class="ob-chips" id="ci"><div class="ob-chip" data-v="환경·기후">🌿 환경·기후</div><div class="ob-chip" data-v="인공지능">🤖 인공지능</div><div class="ob-chip" data-v="의생명">🔬 의생명</div><div class="ob-chip" data-v="사회·경제">📊 사회·경제</div><div class="ob-chip" data-v="문학·언어">📚 문학·언어</div><div class="ob-chip" data-v="수학·물리">⚛️ 수학·물리</div><div class="ob-chip" data-v="화학·재료">🧪 화학·재료</div><div class="ob-chip" data-v="건축·공학">🏗️ 건축·공학</div></div></div>
+      <div id="ob4" class="hidden"><div class="ob-q">탐구 경험이 있나요?</div><div class="ob-chips" id="ce"><div class="ob-chip" data-v="없음">처음이에요 🌱</div><div class="ob-chip" data-v="약간">보고서 써봤어요 📄</div><div class="ob-chip" data-v="많음">R&E 경험 있어요 🚀</div></div></div>
+    </div>
+    <div class="ob-nav">
+      <button class="btn-ob-prev hidden" id="ob-prev" onclick="obNav(-1)">← 이전</button>
+      <div class="ob-dots"><span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
+      <button class="btn-ob-next" id="ob-next" onclick="obNav(1)">다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="page-app" class="hidden">
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sb-logo">
+        <div class="logo-mark" style="width:26px;height:26px;border-radius:7px"><svg viewBox="0 0 20 20" fill="none" style="width:15px;height:15px;color:white"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <span class="sb-logo-text">InquiryMate</span>
+      </div>
+      <div class="sb-course" id="sb-badge"></div>
+      <div class="sb-user" id="sb-user"></div>
+      <nav class="sb-nav" id="sb-nav"></nav>
+      <div class="sb-progress">
+        <div class="sp-label">전체 진행률</div>
+        <div class="sp-bar"><div class="sp-fill" id="sp-fill"></div></div>
+        <div class="sp-count" id="sp-count">0 / 6 단계 완료</div>
+      </div>
+      <button class="sb-home" onclick="goHome()">← 홈으로</button>
+    </aside>
+
+    <!-- Main -->
+    <main class="app-main">
+      <div class="app-topbar">
+        <div class="topbar-step" id="tb-step">단계 1 · 주제 선정</div>
+        <div class="topbar-prog" id="tb-pills"></div>
+        <div id="tb-apikey-btn" style="font-size:12px;color:var(--muted)">✓ AI 연결됨</div>
+      <div id="topbar-user-wrap"></div>
+      </div>
+      <div class="app-content" id="app-content"></div>
+    </main>
+
+    <!-- Chat Panel -->
+    <aside class="chat-panel" id="chat-panel">
+      <div class="cp-header">
+        <div class="cp-title"><span class="ai-dot"></span>AI 길잡이 채팅</div>
+        <div class="cp-sub">질문하면 힌트를 드려요 (답은 직접 주지 않아요)</div>
+      </div>
+      <div class="quick-prompts" id="quick-prompts"></div>
+      <div class="cp-msgs" id="cp-msgs"></div>
+      <div class="cp-input">
+        <textarea id="cp-input-ta" placeholder="궁금한 것을 물어보세요..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+        <button class="cp-send" onclick="sendChat()"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10l14-7-5 7 5 7-14-7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <div class="mobile-nav">
+    <button class="mnav-btn active" id="mnav-steps" onclick="showMobilePanel('steps')"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="currentColor" stroke-width="1.5"/></svg>단계</button>
+    <button class="mnav-btn" id="mnav-chat" onclick="showMobilePanel('chat')"><svg viewBox="0 0 24 24" fill="none"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>AI 채팅</button>
+    <button class="mnav-btn" onclick="openApiKeyModal('settings')"><svg viewBox="0 0 24 24" fill="none"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>API Key</button>
+  </div>
+
+  <!-- Mobile chat overlay -->
+  <div class="mobile-chat-panel hidden" id="mobile-chat-overlay">
+    <div class="cp-header" style="display:flex;align-items:center;justify-content:space-between">
+      <div><div class="cp-title"><span class="ai-dot"></span>AI 길잡이</div><div class="cp-sub">질문하면 힌트를 드려요</div></div>
+      <button onclick="showMobilePanel('steps')" style="border:none;background:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+    </div>
+    <div class="quick-prompts" id="mobile-quick-prompts"></div>
+    <div class="cp-msgs" id="mobile-cp-msgs" style="flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px"></div>
+    <div class="cp-input">
+      <textarea id="mobile-cp-input" placeholder="질문을 입력하세요..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMobile()}"></textarea>
+      <button class="cp-send" onclick="sendChatMobile()"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10l14-7-5 7 5 7-14-7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ── STATE ── */
+const STEPS=[
+  {id:'topic',   name:'주제 선정'},
+  {id:'question',name:'탐구 질문 정교화'},
+  {id:'research',name:'자료 조사'},
+  {id:'conduct', name:'탐구 수행'},
+  {id:'report',  name:'보고서 작성'},
+  {id:'output',  name:'진학 산출물'},
+];
+const QUICK=[
+  ['주제가 너무 광범위한 것 같아요','탐구 방법이 뭐가 좋을까요?','자료를 어디서 찾나요?','보고서 분량은 어느 정도?'],
+  ['탐구 질문을 어떻게 좁히나요?','가설이란 무엇인가요?','변수 설정은 어떻게 하나요?','선행연구 검색은 어디서?'],
+  ['자료 신뢰도 판단 기준은?','인용은 어떻게 하나요?','자료가 너무 없을 때는?','논문 읽는 방법을 알고 싶어요'],
+  ['설문지 문항은 몇 개가 좋나요?','표본 크기는 어느 정도?','데이터 분석은 어떻게?','결과가 예상과 다르게 나왔어요'],
+  ['서론에 뭘 써야 하나요?','결론의 시사점이란?','참고문헌 형식은?','한계점은 어떻게 쓰나요?'],
+  ['생기부 요약은 몇 자?','자소서에서 탐구를 어필하려면?','면접 질문 유형은?','포트폴리오 구성은?'],
+];
+
+let S={
+  grade:'',school:'',interests:[],experience:'',
+  course:'basic',step:0,done:[],
+  data:{}, outputs:{'생기부':'','자소서':'','면접':'','보고서':''},
+  outTab:'생기부', apiKey:'',
+};
+
+let obStep=1;
+const obData={grade:'',school:'',interests:[],experience:''};
+
+/* ── API ── */
+// Vercel 백엔드 URL - 배포 후 실제 URL로 변경
+const VERCEL_API_URL = 'https://inquirymate-api.vercel.app/api/chat';
+
+async function claude(system, user, tokens=900){
+  try {
+    const r = await fetch(VERCEL_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ system, user, max_tokens: tokens })
+    });
+    if(!r.ok){
+      const e=await r.json().catch(()=>({}));
+      throw new Error(e.error||`서버 오류 (${r.status})`);
+    }
+    const d = await r.json();
+    return d.text || '';
+  } catch(e) {
+    throw new Error('AI 연결 오류: ' + e.message);
+  }
+}
+
+const SYS=`당신은 한국 고등학생 진학용 과제탐구를 돕는 AI 길잡이 InquiryMate입니다. 반드시 한국어로만 답변하세요.`;
+
+/* ── API KEY ── */
+let _apiKeyCallback=null;
+function openApiKeyModal(mode){
+  const saved=localStorage.getItem('im_apikey')||'';
+  if(saved){S.apiKey=saved;}
+  const notice=document.getElementById('apikey-saved-notice');
+  const inp=document.getElementById('apikey-input');
+  if(saved){notice.classList.remove('hidden');inp.value=saved;}
+  else{notice.classList.add('hidden');inp.value='';}
+  const title=document.getElementById('apikey-modal-title');
+  title.textContent=mode==='settings'?'API Key 설정':'시작 전, API Key 설정';
+  document.getElementById('modal-apikey').classList.remove('hidden');
+  _apiKeyCallback=mode==='onboard'?()=>openOnboard():null;
+  // If already logged in via Google, skip API key for onboard flow
+}
+function confirmApiKey(){
+  const v=document.getElementById('apikey-input').value.trim();
+  if(!v){alert('API Key를 입력해 주세요.');return;}
+  if(!v.startsWith('sk-ant-')){alert('올바른 Anthropic API Key 형식이 아닙니다.\n(sk-ant-... 로 시작해야 합니다)');return;}
+  S.apiKey=v;
+  localStorage.setItem('im_apikey',v);
+  closeModal('modal-apikey');
+  updateApiKeyBtn();
+  if(_apiKeyCallback)_apiKeyCallback();
+}
+function toggleApiKeyVis(){
+  const i=document.getElementById('apikey-input');
+  i.type=i.type==='password'?'text':'password';
+}
+function updateApiKeyBtn(){
+  const b=document.getElementById('tb-apikey-btn');
+  if(!b)return;
+  if(S.apiKey){b.textContent='✓ API Key 연결됨';b.className='topbar-apikey apikey-ok';}
+  else{b.textContent='🔑 API Key 설정';b.className='topbar-apikey apikey-no';}
+}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+/* ── ONBOARD ── */
+function onLandingStart(){
+  if(window._fbUser){openOnboard();}else{openApiKeyModal("onboard");}
+}
+function openOnboard(){document.getElementById('modal-onboard').classList.remove('hidden');obGoTo(1);}
+function obGoTo(n){
+  [1,2,3,4].forEach(i=>document.getElementById('ob'+i).classList.toggle('hidden',i!==n));
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>d.className='ob-dot'+(i===n-1?' active':''));
+  document.getElementById('ob-prev').classList.toggle('hidden',n===1);
+  document.getElementById('ob-next').textContent=n===4?'탐구 시작! →':'다음 →';
+  obStep=n;
+}
+function obNav(dir){
+  if(dir===1){
+    if(obStep===1){const s=document.querySelector('#cg .ob-chip.sel');if(!s){shake('ob1');return;}obData.grade=s.dataset.v;}
+    else if(obStep===2){const s=document.querySelector('#cs .ob-chip.sel');if(!s){shake('ob2');return;}obData.school=s.dataset.v;}
+    else if(obStep===3){const s=[...document.querySelectorAll('#ci .ob-chip.sel')];if(!s.length){shake('ob3');return;}obData.interests=s.map(c=>c.dataset.v);}
+    else if(obStep===4){
+      const s=document.querySelector('#ce .ob-chip.sel');if(!s){shake('ob4');return;}obData.experience=s.dataset.v;
+      Object.assign(S,{grade:obData.grade,school:obData.school,interests:obData.interests,experience:obData.experience,
+        course:(obData.experience==='많음'||['과학고','영재고'].includes(obData.school))?'advanced':'basic',
+        step:0,done:[],data:{},outputs:{'생기부':'','자소서':'','면접':'','보고서':''}});
+      closeModal('modal-onboard');launchApp();return;
+    }
+    obGoTo(obStep+1);
+  }else obGoTo(obStep-1);
+}
+function initObChips(){
+  const single=(id)=>document.querySelectorAll(`#${id} .ob-chip`).forEach(c=>c.onclick=()=>{document.querySelectorAll(`#${id} .ob-chip`).forEach(x=>x.classList.remove('sel'));c.classList.add('sel');});
+  const multi=(id,max)=>document.querySelectorAll(`#${id} .ob-chip`).forEach(c=>c.onclick=()=>{if(!c.classList.contains('sel')&&document.querySelectorAll(`#${id} .ob-chip.sel`).length>=max)return;c.classList.toggle('sel');});
+  single('cg');single('cs');multi('ci',2);single('ce');
+}
+
+/* ── APP ── */
+function launchApp(){
+  document.getElementById('page-landing').style.display='none';
+  document.getElementById('page-app').classList.remove('hidden');
+  buildSidebar();renderStep(0);
+  document.getElementById('cp-msgs').innerHTML='';
+  document.getElementById('mobile-cp-msgs').innerHTML='';
+  addAiMsg(stepIntro(0));
+  updateApiKeyBtn();
+}
+function goHome(){document.getElementById('page-landing').style.display='';document.getElementById('page-app').classList.add('hidden');}
+function smoothTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+function shake(id){const e=document.getElementById(id);if(!e)return;e.style.animation='shake .4s ease';setTimeout(()=>e.style.animation='',400);}
+
+/* ── SIDEBAR ── */
+function buildSidebar(){
+  const badge=document.getElementById('sb-badge');
+  badge.textContent=S.course==='advanced'?'🚀 심화 코스':'🌱 기초 코스';
+  badge.className='sb-course '+(S.course==='advanced'?'c-adv':'c-basic');
+  document.getElementById('sb-user').textContent=`고${S.grade} · ${S.school}\n${S.interests.join(', ')}`;
+  document.getElementById('sb-nav').innerHTML=STEPS.map((s,i)=>{
+    const done=S.done.includes(i),active=i===S.step;
+    return `<div class="snav${active?' active':done?' done':''}" onclick="navTo(${i})">
+      <span class="snav-num">${done?'✓':i+1}</span><span>${s.name}</span></div>`;
+  }).join('');
+  const pct=Math.round(S.done.length/6*100);
+  document.getElementById('sp-fill').style.width=pct+'%';
+  document.getElementById('sp-count').textContent=`${S.done.length} / 6 단계 완료`;
+  document.getElementById('tb-pills').innerHTML=STEPS.map((_,i)=>`<div class="pp${S.done.includes(i)?' done':i===S.step?' active':''}"></div>`).join('');
+  document.getElementById('tb-step').textContent=`단계 ${S.step+1} · ${STEPS[S.step].name}`;
+  const qps=QUICK[S.step]||[];
+  ['quick-prompts','mobile-quick-prompts'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.innerHTML=qps.map(q=>`<button class="qp" onclick="injectQuickPrompt('${q.replace(/'/,"\\'")}')">「${q}」</button>`).join('');
+  });
+}
+function navTo(i){
+  if(i>S.step&&!S.done.includes(i))return;
+  S.step=i;buildSidebar();renderStep(i);addAiMsg(stepIntro(i));
+}
+
+/* ── MOBILE ── */
+function showMobilePanel(p){
+  const chat=document.getElementById('mobile-chat-overlay');
+  const nb1=document.getElementById('mnav-steps'),nb2=document.getElementById('mnav-chat');
+  if(p==='chat'){chat.classList.remove('hidden');chat.style.display='flex';nb2.classList.add('active');nb1.classList.remove('active');}
+  else{chat.classList.add('hidden');chat.style.display='';nb1.classList.add('active');nb2.classList.remove('active');}
+}
+function injectQuickPrompt(q){
+  ['cp-input-ta','mobile-cp-input'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=q;});
+  sendChat();
+}
+
+/* ── STEP RENDER ── */
+function renderStep(i){
+  const isAdv=S.course==='advanced';
+  const badgeCls=isAdv?'sb-adv':'sb-basic';
+  const badgeTxt=isAdv?'🚀 심화 코스':'🌱 기초 코스';
+  let h=`<div class="step-header">
+    <span class="step-badge ${badgeCls}">${badgeTxt} · ${i+1}/6단계</span>
+    <div class="step-title">${STEPS[i].name}</div>
+    <div class="step-desc">${stepDesc(i)}</div>
+  </div>`;
+  if(i===0)h+=s0(isAdv);
+  else if(i===1)h+=s1(isAdv);
+  else if(i===2)h+=s2(isAdv);
+  else if(i===3)h+=s3();
+  else if(i===4)h+=s4(isAdv);
+  else h+=s5();
+  document.getElementById('app-content').innerHTML=h;
+  restoreData(i);
+}
+
+/* AI-ASSISTED TEXTAREA helper */
+function taWrap(id,ph,rows,aiAction,label){
+  return `<div class="ta-wrap">
+    <textarea id="${id}" placeholder="${ph}" rows="${rows||3}" oninput="taCount('${id}')"></textarea>
+    <div class="ta-toolbar">
+      <button class="ta-btn ta-btn-ai" onclick="${aiAction}" id="btn-ta-${id}">✦ AI 초안 작성 도움</button>
+      <span class="ta-charcount" id="count-${id}">0자</span>
+    </div>
+  </div>
+  <div id="aihelp-${id}"></div>`;
+}
+function taCount(id){const e=document.getElementById(id);if(e){const c=document.getElementById('count-'+id);if(c)c.textContent=e.value.length+'자';}}
+
+/* AI HELP for textarea */
+async function aiHelpTa(id,prompt,applyFn){
+  
+  const btn=document.getElementById('btn-ta-'+id);
+  const area=document.getElementById('aihelp-'+id);
+  if(btn){btn.disabled=true;btn.textContent='⏳ 생성 중...';}
+  if(area)area.innerHTML='<div style="padding:8px 0;font-size:13px;color:var(--muted)"><span class="spin"></span> AI가 초안을 작성하고 있어요...</div>';
+  try{
+    const txt=await claude(SYS,prompt,700);
+    if(area)area.innerHTML=`<div class="ai-result-inline">
+      <div class="ai-result-label"><span>✦ AI 초안 (참고용)</span><button class="btn-apply" onclick="applyAiDraft('${id}',this)">↑ 입력창에 붙여넣기</button></div>
+      <div class="ai-draft-text">${txt.replace(/</g,'&lt;')}</div>
+    </div>`;
+  }catch(e){
+    if(area)area.innerHTML=`<div style="color:var(--rose);font-size:13px;padding:8px 0">⚠️ ${e.message}</div>`;
+  }
+  if(btn){btn.disabled=false;btn.textContent='✦ AI 초안 작성 도움';}
+}
+function applyAiDraft(id,btn){
+  const draftEl=btn.closest('.ai-result-inline').querySelector('.ai-draft-text');
+  if(!draftEl)return;
+  const ta=document.getElementById(id);
+  if(!ta)return;
+  ta.value=draftEl.textContent;
+  taCount(id);
+  btn.textContent='✓ 적용됨';
+  setTimeout(()=>btn.textContent='↑ 입력창에 붙여넣기',2000);
+}
+
+/* ─ STEP 0 ─ */
+function s0(isAdv){
+  return `<div class="card">
+    <div class="card-label"><span class="card-label-text">탐구 키워드 입력</span></div>
+    ${taWrap('ta-kw',isAdv?'독창적 탐구 주제를 위한 키워드를 입력하세요 (예: 미세플라스틱, 청소년 수면, AI 편향)':'평소 궁금했던 것, 관심 있는 현상을 자유롭게 써보세요',3,
+      `aiHelpTa('ta-kw','학생 정보: 고${S.grade}, ${S.school}, 관심분야: ${S.interests.join(",")}. 이 학생의 진학용 과제탐구를 위한 키워드나 주제 방향을 3가지 제안해 주세요. 각 제안마다 탐구 가능한 구체적 질문 예시도 하나씩 포함해 주세요. 200자 이내.',null)`
+    )}
+    <div class="card-hint">💡 구체적일수록 더 좋은 주제를 추천받을 수 있어요</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-ai-main" id="btn-gentopics" onclick="genTopics()">✦ AI 주제 5가지 추천받기</button>
+  </div>
+  <div id="topics-area" style="margin-top:1.25rem"></div>`;
+}
+
+/* ─ STEP 1 ─ */
+function s1(isAdv){
+  return `<div class="card"><div class="card-label">선정된 탐구 주제</div>
+    <div class="topic-selected-display">${S.data.topic||'(1단계에서 주제를 선택해주세요)'}</div></div>
+  <div class="card">
+    <div class="card-label">탐구 질문 작성</div>
+    ${taWrap('ta-q',isAdv?'가설 형식으로 작성해 보세요. 예: "~할수록 ~이 증가할 것이다"':'"왜?"를 5번 반복하며 점점 더 구체적인 질문을 만들어 보세요',3,
+      `aiHelpTa('ta-q','탐구 주제: "${S.data.topic||'미정'}". 이 주제에 대한 ${isAdv?'가설 형식의 심화 탐구 질문':'기초 탐구 질문'} 3가지 예시를 제시해 주세요. 학생이 고등학교 수준에서 실제로 수행할 수 있는 질문이어야 합니다. 각 질문마다 왜 좋은 탐구 질문인지 한 줄 설명도 추가해 주세요.',null)`
+    )}
+  </div>
+  <div class="btn-row">
+    <button class="btn-ai-main" id="btn-refine" onclick="refineQ()">✦ AI 질문 정교화 피드백</button>
+    <button class="btn-next" onclick="goNext(1)">다음 단계 →</button>
+  </div>
+  <div id="refine-area"></div>`;
+}
+
+/* ─ STEP 2 ─ */
+function s2(isAdv){
+  return `<div class="card"><div class="card-label">탐구 질문</div>
+    <div class="topic-selected-display" style="font-weight:400;font-size:14px">${S.data.question||'미정'}</div></div>
+  <div class="card">
+    <div class="card-label">조사한 자료 정리</div>
+    ${taWrap('ta-res',isAdv?'논문·DBpia·KCI에서 찾은 자료를 정리하세요\n[자료1] 제목: / 출처: / 핵심 내용: ...':'자료명, 핵심 내용, 출처를 정리해 보세요\n예) RISS 논문 "청소년 수면 패턴" - 수면 부족 시 학업 성취도 하락 (○○대, 2024)',5,
+      `aiHelpTa('ta-res','탐구 주제: "${S.data.topic||'미정'}", 탐구 질문: "${S.data.question||'미정'}". 이 탐구에 필요한 자료를 어디서 어떻게 찾으면 좋을지, 검색 키워드와 추천 데이터베이스(RISS, DBpia, KCI, 국가통계포털 등)를 포함해서 구체적으로 안내해 주세요. 또한 신뢰도 높은 자료를 판별하는 기준 3가지도 설명해 주세요.',null)`
+    )}
+  </div>
+  <div class="btn-row">
+    <button class="btn-ai-main" id="btn-analyze" onclick="analyzeRes()">✦ AI 자료 분석 피드백</button>
+    <button class="btn-next" onclick="goNext(2)">다음 단계 →</button>
+  </div>
+  <div id="analyze-area"></div>`;
+}
+
+/* ─ STEP 3 ─ */
+function s3(){
+  const methods=['설문조사','관찰·기록','실험','인터뷰','문헌조사'];
+  return `<div class="card">
+    <div class="card-label">탐구 방법 선택</div>
+    <div class="chips-row" id="method-chips">
+      ${methods.map(m=>`<div class="chip${S.data.method===m?' sel':''}" onclick="pickMethod(this,'${m}')">${m}</div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">탐구 계획 & 일지</div>
+    ${taWrap('ta-cond','탐구 계획, 날짜별 진행 내용, 결과, 느낀 점을 기록하세요\n예)\n[1일차] 주제 관련 영상 시청, 키워드 정리\n[2일차] 설문 문항 10개 작성\n[3일차] 반 친구 30명 대상 설문 실시...',6,
+      `aiHelpTa('ta-cond','탐구 주제: "${S.data.topic||'미정'}", 탐구 방법: "${S.data.method||'미정'}". 고등학생이 2주간 이 탐구를 진행하는 구체적인 일정 계획표를 작성해 주세요. 각 일자별 해야 할 활동, 준비물, 주의사항을 포함해 주세요. 실제로 실행 가능한 수준으로 작성해 주세요.',null)`
+    )}
+  </div>
+  <div class="btn-row"><button class="btn-next" onclick="goNext(3)">다음 단계 →</button></div>`;
+}
+function pickMethod(el,v){S.data.method=v;document.querySelectorAll('#method-chips .chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+
+/* ─ STEP 4 ─ */
+function s4(isAdv){
+  return `<div class="card">
+    <div class="card-label">서론 — 탐구 동기 & 목적</div>
+    ${taWrap('ta-intro','왜 이 주제를 탐구하게 되었나요? 탐구의 목적과 의의는 무엇인가요?',3,
+      `aiHelpTa('ta-intro','탐구 주제: "${S.data.topic||'미정'}", 탐구 질문: "${S.data.question||'미정'}". 이 과제탐구 보고서의 서론 초안을 작성해 주세요. 탐구 동기(사회적 배경·개인적 관심), 탐구 목적, 탐구의 의의를 포함한 150~200자 수준의 서론입니다. 고등학생 수준의 자연스러운 문체로 작성해 주세요.',null)`
+    )}
+  </div>
+  <div class="card">
+    <div class="card-label">본론 — 탐구 방법 & 결과</div>
+    ${taWrap('ta-body',isAdv?'탐구 방법(독립변수·종속변수), 수집한 데이터, 분석 결과를 서술하세요':'어떻게 탐구했나요? 어떤 결과를 얻었나요? 표나 그래프를 설명하듯 써보세요',4,
+      `aiHelpTa('ta-body','탐구 주제: "${S.data.topic||'미정'}", 탐구 방법: "${S.data.method||'미정'}", 탐구 일지: "${(S.data.conduct||'없음').slice(0,200)}". 이 탐구의 본론 구조 초안을 작성해 주세요. 탐구 방법·절차·결과·분석을 포함한 200자 수준입니다. 빈칸([여기에 실제 데이터 입력])은 학생이 채울 수 있도록 표시해 주세요.',null)`
+    )}
+  </div>
+  <div class="card">
+    <div class="card-label">결론 — 요약 & 시사점</div>
+    ${taWrap('ta-conc',isAdv?'가설 검증 결과, 탐구의 한계, 후속 연구 제안을 포함하세요':'탐구를 통해 무엇을 알게 되었나요? 사회·학문적 의미는?',3,
+      `aiHelpTa('ta-conc','탐구 주제: "${S.data.topic||'미정'}". 과제탐구 보고서의 결론 초안을 작성해 주세요. 탐구 요약, 시사점, 한계점, 후속 연구 방향을 포함한 150자 수준입니다. 한계점은 솔직하게, 시사점은 구체적으로 작성해 주세요.',null)`
+    )}
+  </div>
+  <div class="btn-row">
+    <button class="btn-ai-main" id="btn-polish" onclick="polishReport()">✦ AI 전체 보고서 첨삭</button>
+    <button class="btn-next" onclick="goNext(4)">다음 단계 →</button>
+  </div>
+  <div id="polish-area"></div>`;
+}
+
+/* ─ STEP 5 ─ */
+function s5(){
+  const tabs=['생기부','자소서','면접','보고서'];
+  return `<div class="card" style="margin-bottom:1.5rem">
+    <div class="card-label">산출물 자동 생성</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:1rem;line-height:1.7">지금까지의 탐구를 바탕으로 진학에 필요한 4가지 산출물을 한 번에 생성합니다.</div>
+    <button class="btn-ai-main" id="btn-genall" onclick="genAll()" style="width:100%;justify-content:center;padding:12px;font-size:14px">✦ 산출물 4종 자동 생성하기</button>
+  </div>
+  <div class="out-tabs">${tabs.map(t=>`<div class="out-tab${t===S.outTab?' active':''}" onclick="switchTab('${t}')">${t==='생기부'?'📋 생기부 요약':t==='자소서'?'✍️ 자소서':t==='면접'?'🎤 면접 Q&A':'📄 보고서'}</div>`).join('')}</div>
+  <div class="out-box" id="out-box">${S.outputs[S.outTab]||'위 버튼을 눌러 산출물을 생성해 주세요.'}</div>
+  <div class="dl-row">${tabs.map(t=>`<button class="btn-dl" onclick="dlOut('${t}')">↓ ${t} 다운로드</button>`).join('')}</div>`;
+}
+
+/* ── STEP LOGIC ── */
+function stepDesc(i){
+  const a=S.course==='advanced';
+  return[
+    a?'기존 연구의 빈 영역을 발견해 독창적 가설 형식의 주제를 설정합니다.':'관심사 기반으로 AI가 맞춤 주제 5가지를 추천해 드립니다.',
+    '선택한 주제에서 구체적인 탐구 질문을 만들고 AI 피드백을 받습니다.',
+    '신뢰도 높은 자료를 찾아 정리하고, AI가 자료 분석 피드백을 드립니다.',
+    '탐구 방법을 선택하고 실제 탐구를 수행하며 일지를 기록합니다.',
+    '서론·본론·결론 구조로 보고서를 작성하고 AI 첨삭을 받습니다.',
+    '탐구 전 과정을 바탕으로 생기부·자소서·면접Q&A·보고서를 생성합니다.',
+  ][i];
+}
+function stepIntro(i){
+  const a=S.course==='advanced',t=S.interests[0]||'관심 분야';
+  return[
+    a?`안녕하세요! 심화 코스로 시작하시는군요. ${t} 분야의 기존 연구를 분석해 독창적인 주제를 잡을 거예요. 키워드를 입력하고 주제를 추천받아 보세요!`
+     :`안녕하세요! ${t} 분야에 관심이 있으시군요. 평소 궁금했던 것을 자유롭게 써보세요. AI가 맞춤 주제 5가지를 추천해 드릴게요!`,
+    `"${S.data.topic||'주제'}"를 선택하셨군요! 이제 이 주제에 대한 구체적인 탐구 질문을 만들 차례예요. "왜? 어떻게?"를 5번 반복해보세요.`,
+    `자료 조사 단계예요! RISS(riss.kr), DBpia, KCI, 국가통계포털을 활용해보세요. 아래 "AI 초안 작성 도움" 버튼으로 검색 방법도 안내받을 수 있어요.`,
+    `탐구를 직접 수행할 차례예요! 탐구 방법을 선택하고, 일지를 꼼꼼히 기록해보세요. 막히면 AI 초안 도움 버튼을 눌러보세요.`,
+    `보고서 작성이에요! 각 섹션 아래 "AI 초안 작성 도움" 버튼으로 초안을 받고 직접 수정해보세요. 첨삭 기능도 활용해 보세요.`,
+    `마지막 단계예요! 지금까지의 탐구를 바탕으로 산출물 4종을 자동 생성해 드릴게요. 버튼을 눌러보세요!`,
+  ][Math.min(i,6)];
+}
+function restoreData(i){
+  const m={0:'ta-kw',1:'ta-q',2:'ta-res',3:'ta-cond'};
+  const keys={0:'keywords',1:'question',2:'research',3:'conduct'};
+  if(m[i]&&S.data[keys[i]]){const e=document.getElementById(m[i]);if(e){e.value=S.data[keys[i]];taCount(m[i]);}}
+  if(i===4){
+    [['ta-intro','intro'],['ta-body','body'],['ta-conc','conclusion']].forEach(([id,k])=>{if(S.data[k]){const e=document.getElementById(id);if(e){e.value=S.data[k];taCount(id);}}});
+  }
+}
+function saveStep(i){
+  if(i===0){const e=document.getElementById('ta-kw');if(e)S.data.keywords=e.value;}
+  if(i===1){const e=document.getElementById('ta-q');if(e)S.data.question=e.value;}
+  if(i===2){const e=document.getElementById('ta-res');if(e)S.data.research=e.value;}
+  if(i===3){const e=document.getElementById('ta-cond');if(e)S.data.conduct=e.value;}
+  if(i===4){
+    S.data.intro=document.getElementById('ta-intro')?.value||'';
+    S.data.body=document.getElementById('ta-body')?.value||'';
+    S.data.conclusion=document.getElementById('ta-conc')?.value||'';
+  }
+}
+function goNext(from){
+  
+  if(from===0&&!S.data.topic){alert('주제를 먼저 선택해 주세요!');return;}
+  if(from===1){const q=document.getElementById('ta-q')?.value?.trim();if(!q){alert('탐구 질문을 입력해 주세요!');return;}S.data.question=q;}
+  saveStep(from);
+  if(!S.done.includes(from))S.done.push(from);
+  S.step=from+1;buildSidebar();renderStep(S.step);
+  addAiMsg(stepIntro(S.step));
+  document.getElementById('app-content').scrollTop=0;
+}
+
+/* ── AI ACTIONS ── */
+async function genTopics(){
+  
+  const kw=document.getElementById('ta-kw')?.value?.trim();
+  if(!kw){alert('키워드를 먼저 입력해 주세요!');return;}
+  S.data.keywords=kw;
+  const btn=document.getElementById('btn-gentopics');
+  setBtn(btn,true,'✦ 주제 생성 중...');
+  const area=document.getElementById('topics-area');
+  area.innerHTML='<div style="padding:8px 0;font-size:13px;color:var(--muted)"><span class="spin"></span> AI가 맞춤 주제를 생성하고 있어요...</div>';
+  try{
+    const isAdv=S.course==='advanced';
+    const txt=await claude(SYS,
+      `학생 정보: 고${S.grade}, ${S.school}, 관심분야: ${S.interests.join(',')}, 경험: ${S.experience}
+키워드: "${kw}"
+${isAdv?'심화 코스: 가설 형식의 독창적 탐구 주제 5개를 제안하세요.':'기초 코스: 고등학생이 실제 수행 가능한 탐구 주제 5가지를 추천하세요.'}
+JSON 배열만 출력 (마크다운 없이):
+[{"title":"주제명(20자 이내)","desc":"탐구 방향 2문장","difficulty":"상 또는 중 또는 하"}]`,1000);
+    const topics=JSON.parse(txt.replace(/\`\`\`json|\`\`\`/g,'').trim());
+    S.data.topics=topics;
+    renderTopics(topics);
+    addAiMsg(`${topics.length}개의 탐구 주제를 생성했어요! 각 카드를 읽어보고, 가장 흥미롭고 실제로 탐구할 수 있을 것 같은 주제를 클릭해 선택해 보세요.`);
+  }catch(e){area.innerHTML=`<div style="color:var(--rose);font-size:13px;padding:8px 0">⚠️ ${e.message}</div>`;}
+  setBtn(btn,false,'✦ AI 주제 5가지 추천받기');
+}
+function renderTopics(topics){
+  const area=document.getElementById('topics-area');if(!area)return;
+  const cards=topics.map((t,i)=>`<div class="topic-card${S.data.topic===t.title?' sel':''}" onclick="pickTopic(this,'${t.title.replace(/'/,"\\'")}')">
+    <div class="tc-num">${i+1}</div>
+    <div class="tc-title">${t.title}</div>
+    <div class="tc-desc">${t.desc}</div>
+    <span class="tc-diff diff-${t.difficulty}">난이도 ${t.difficulty}</span>
+  </div>`).join('');
+  area.innerHTML=`<div style="font-size:13px;font-weight:500;color:var(--muted);margin-bottom:10px">추천 주제 — 클릭해서 선택하세요</div>
+    <div class="topics-grid">${cards}</div>
+    <div id="topic-next" class="btn-row" style="margin-top:1rem;display:${S.data.topic?'flex':'none'}">
+      <button class="btn-next" onclick="goNext(0)">이 주제로 탐구 시작 →</button></div>`;
+}
+function pickTopic(el,title){
+  S.data.topic=title;
+  document.querySelectorAll('.topic-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  const nb=document.getElementById('topic-next');if(nb)nb.style.display='flex';
+  addAiMsg(`"${title}" 주제를 선택하셨군요! 좋은 선택이에요. "이 주제로 탐구 시작" 버튼을 눌러 탐구 질문 단계로 넘어가세요.`);
+}
+
+async function refineQ(){
+  
+  const q=document.getElementById('ta-q')?.value?.trim();
+  if(!q){alert('탐구 질문을 먼저 입력해 주세요!');return;}
+  S.data.question=q;
+  const btn=document.getElementById('btn-refine');setBtn(btn,true,'⏳ 분석 중...');
+  const area=document.getElementById('refine-area');
+  area.innerHTML='<div style="padding:8px 0;font-size:13px;color:var(--muted)"><span class="spin"></span> 탐구 질문을 분석하고 있어요...</div>';
+  try{
+    const txt=await claude(SYS,`탐구 주제: "${S.data.topic||'미정'}"\n학생의 탐구 질문: "${q}"\n코스: ${S.course==='advanced'?'심화':'기초'}\n\n아래 형식으로 피드백해 주세요:\n1. 잘 된 점(1-2가지)\n2. 보완할 점(1-2가지)\n3. 개선된 탐구 질문 예시 1개\n\n총 250자 이내, 친근하게.`);
+    area.innerHTML=`<div class="ai-result-inline">
+      <div class="ai-result-label">✦ AI 탐구 질문 피드백</div>
+      <div style="white-space:pre-wrap;font-size:14px;line-height:1.8;color:var(--ink3)">${txt}</div>
+    </div>`;
+    addAiMsg('탐구 질문 피드백을 드렸어요! 피드백을 참고해서 질문을 다듬은 후 "다음 단계"를 눌러주세요.');
+  }catch(e){area.innerHTML=`<div style="color:var(--rose);font-size:13px">⚠️ ${e.message}</div>`;}
+  setBtn(btn,false,'✦ AI 질문 정교화 피드백');
+}
+
+async function analyzeRes(){
+  
+  const r=document.getElementById('ta-res')?.value?.trim();
+  if(!r){alert('자료를 먼저 입력해 주세요!');return;}
+  S.data.research=r;
+  const btn=document.getElementById('btn-analyze');setBtn(btn,true,'⏳ 분석 중...');
+  const area=document.getElementById('analyze-area');
+  area.innerHTML='<div style="padding:8px 0;font-size:13px;color:var(--muted)"><span class="spin"></span> 자료를 분석하고 있어요...</div>';
+  try{
+    const txt=await claude(SYS,`탐구 주제: "${S.data.topic||'미정'}"\n탐구 질문: "${S.data.question||'미정'}"\n학생 자료:\n${r}\n\n자료 분석:\n1. 자료의 강점(탐구 연관성)\n2. 보완 필요한 부분\n3. 추가로 찾으면 좋을 자료 유형 2가지(구체적 DB, 검색어 포함)\n\n총 300자 이내.`);
+    area.innerHTML=`<div class="ai-result-inline">
+      <div class="ai-result-label">✦ AI 자료 분석 피드백</div>
+      <div style="white-space:pre-wrap;font-size:14px;line-height:1.8;color:var(--ink3)">${txt}</div>
+    </div>`;
+    addAiMsg('자료 분석 피드백을 드렸어요! 추천해 드린 자료도 찾아보고, 준비됐으면 다음 단계로 넘어가요.');
+  }catch(e){area.innerHTML=`<div style="color:var(--rose);font-size:13px">⚠️ ${e.message}</div>`;}
+  setBtn(btn,false,'✦ AI 자료 분석 피드백');
+}
+
+async function polishReport(){
+  
+  const intro=document.getElementById('ta-intro')?.value||'';
+  const body=document.getElementById('ta-body')?.value||'';
+  const conc=document.getElementById('ta-conc')?.value||'';
+  if(!intro&&!body&&!conc){alert('보고서 내용을 먼저 작성해 주세요!');return;}
+  S.data.intro=intro;S.data.body=body;S.data.conclusion=conc;
+  const btn=document.getElementById('btn-polish');setBtn(btn,true,'⏳ 첨삭 중...');
+  const area=document.getElementById('polish-area');
+  area.innerHTML='<div style="padding:8px 0;font-size:13px;color:var(--muted)"><span class="spin"></span> 보고서 전체를 첨삭하고 있어요...</div>';
+  try{
+    const txt=await claude(SYS,`탐구 주제: "${S.data.topic}"\n서론: ${intro}\n본론: ${body}\n결론: ${conc}\n\n보고서 전체 첨삭:\n1. 서론 피드백(잘 된 점+보완점)\n2. 본론 피드백\n3. 결론 피드백\n4. 전체 개선 방향 한 줄\n\n총 400자 이내, 구체적으로.`,1000);
+    area.innerHTML=`<div class="ai-result-inline">
+      <div class="ai-result-label">✦ AI 보고서 전체 첨삭</div>
+      <div style="white-space:pre-wrap;font-size:14px;line-height:1.8;color:var(--ink3)">${txt}</div>
+    </div>`;
+    addAiMsg('보고서 첨삭이 완료됐어요! 피드백을 반영해서 수정한 뒤, "다음 단계"를 눌러 진학 산출물을 생성해 보세요!');
+  }catch(e){area.innerHTML=`<div style="color:var(--rose);font-size:13px">⚠️ ${e.message}</div>`;}
+  setBtn(btn,false,'✦ AI 전체 보고서 첨삭');
+}
+
+async function genAll(){
+  
+  const btn=document.getElementById('btn-genall');setBtn(btn,true,'⏳ 4종 산출물 생성 중 (약 40초)...');
+  const box=document.getElementById('out-box');
+  if(box)box.textContent='산출물을 생성하고 있어요... AI가 탐구 전 과정을 분석 중입니다. 잠시만 기다려 주세요.';
+  const ctx=`학생: 고${S.grade}, ${S.school}, ${S.interests.join(',')}, ${S.course==='advanced'?'심화':'기초'}코스\n주제:${S.data.topic}\n질문:${S.data.question}\n방법:${S.data.method}\n자료:${(S.data.research||'').slice(0,300)}\n일지:${(S.data.conduct||'').slice(0,200)}\n서론:${(S.data.intro||'').slice(0,300)}\n본론:${(S.data.body||'').slice(0,300)}\n결론:${(S.data.conclusion||'').slice(0,200)}`;
+  const tasks=[
+    {k:'생기부',p:`${ctx}\n\n학생부 세부능력 및 특기사항 200~300자 요약문을 작성하세요. 3인칭, 학생 주도 탐구 과정·사고·성장이 드러나도록, 교사 기재 어투.`},
+    {k:'자소서',p:`${ctx}\n\n대학 수시 자기소개서 문단을 250자 이내로 작성하세요. 1인칭, 탐구동기→과정→배운점 구조, 구체적 수치·사례 포함.`},
+    {k:'면접',p:`${ctx}\n\n대학 입시 면접 예상질문 5개와 핵심 답변 포인트(2-3줄)를 작성하세요.\n형식:\nQ1. 질문\nA: 핵심 포인트`},
+    {k:'보고서',p:`${ctx}\n\n완성된 과제탐구 보고서를 작성하세요.\n[탐구 주제]→[서론: 동기·목적·선행연구]→[본론: 방법·과정·결과]→[결론: 요약·시사점·한계·후속과제]\n각 파트 150자 이상, 전체 700자 이상.`},
+  ];
+  for(const t of tasks){
+    try{S.outputs[t.k]=await claude('한국 고등학생 진학 전문 AI. 반드시 한국어로.',t.p,1300);}
+    catch(e){S.outputs[t.k]=`생성 실패: ${e.message}`;}
+  }
+  switchTab(S.outTab);
+  setBtn(btn,false,'✦ 재생성');
+  if(!S.done.includes(5))S.done.push(5);
+  buildSidebar();
+  addAiMsg('🎉 4가지 산출물이 모두 완성됐어요! 탭을 눌러 확인하고, 다운로드 버튼으로 저장하세요. 탐구를 끝까지 완성하셨어요, 정말 수고하셨습니다!');
+}
+
+function switchTab(k){
+  S.outTab=k;
+  document.querySelectorAll('.out-tab').forEach(t=>{
+    const map={'📋 생기부 요약':'생기부','✍️ 자소서':'자소서','🎤 면접 Q&A':'면접','📄 보고서':'보고서'};
+    const tk=Object.entries(map).find(([txt])=>t.textContent.includes(txt.split(' ')[0]))?.[1]||t.textContent;
+    t.className='out-tab'+(tk===k?' active':'');
+  });
+  const box=document.getElementById('out-box');
+  if(box)box.textContent=S.outputs[k]||'아직 생성되지 않았습니다. 위 버튼을 클릭해 주세요.';
+}
+
+function dlOut(k){
+  const c=S.outputs[k];if(!c){alert('먼저 산출물을 생성해 주세요!');return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([c],{type:'text/plain;charset=utf-8'}));
+  a.download=`InquiryMate_${k}_${S.data.topic||'탐구'}.txt`;a.click();
+}
+
+/* ── CHAT ── */
+function addAiMsg(t){addMsg(t,'ai');}
+function addMsg(t,type){
+  ['cp-msgs','mobile-cp-msgs'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const d=document.createElement('div');
+    d.className='cm cm-'+type;d.textContent=t;
+    el.appendChild(d);el.scrollTop=el.scrollHeight;
+  });
+}
+function addThink(){
+  ['cp-msgs','mobile-cp-msgs'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const d=document.createElement('div');d.className='cm cm-think';d.id=id+'-think';
+    d.innerHTML='<span class="spin"></span> 생각 중...';
+    el.appendChild(d);el.scrollTop=el.scrollHeight;
+  });
+}
+function removeThink(){
+  ['cp-msgs-think','mobile-cp-msgs-think'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove();});
+}
+async function _doChat(text){
+  if(!text)return;
+  addMsg(text,'user');addThink();
+  if(!S.apiKey){removeThink();addAiMsg('🔑 API Key가 없어요. 상단 버튼을 눌러 설정해 주세요.');return;}
+  try{
+    const sys=`${SYS} 현재 단계: ${STEPS[S.step]?.name}. 탐구 주제: "${S.data.topic||'미정'}". 학생: 고${S.grade}, ${S.school}. 학생의 자기주도적 사고를 유도하세요. 답을 직접 주지 말고 힌트와 다음 질문을 제공하세요. 150자 이내, 친근하게.`;
+    const r=await claude(sys,text);removeThink();addAiMsg(r);
+  }catch(e){removeThink();addAiMsg('⚠️ '+e.message);}
+}
+async function sendChat(){const e=document.getElementById('cp-input-ta');if(!e)return;const t=e.value.trim();e.value='';await _doChat(t);}
+async function sendChatMobile(){const e=document.getElementById('mobile-cp-input');if(!e)return;const t=e.value.trim();e.value='';await _doChat(t);}
+
+/* ── HELPERS ── */
+function setBtn(btn,loading,txt){if(!btn)return;btn.disabled=loading;btn.innerHTML=loading?`<span class="spin"></span> ${txt}`:txt;}
+function smoothTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});return false;}
+
+/* ── GOOGLE LOGIN ── */
+async function doGoogleLogin(){
+  const btn=document.getElementById('btn-google-login');
+  const errEl=document.getElementById('login-error');
+  errEl.style.display='none';
+  btn.disabled=true;
+  btn.innerHTML=`<span class="spin" style="width:20px;height:20px;border-width:2px"></span> 로그인 중...`;
+  try{
+    await window._fbSignIn();
+    // onAuthStateChanged가 자동으로 처리
+  }catch(e){
+    let msg='로그인에 실패했습니다. 다시 시도해 주세요.';
+    if(e.code==='auth/popup-blocked')msg='팝업이 차단됐어요. 브라우저에서 팝업을 허용해 주세요.';
+    else if(e.code==='auth/popup-closed-by-user')msg='로그인 창이 닫혔어요. 다시 시도해 주세요.';
+    else if(e.code==='auth/unauthorized-domain')msg='이 도메인은 Firebase에서 허용되지 않았습니다. Firebase 콘솔에서 도메인을 추가해 주세요.';
+    errEl.textContent=msg;errEl.style.display='block';
+  }
+  btn.disabled=false;
+  btn.innerHTML=`<svg class="google-icon" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Google 계정으로 시작하기`;
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  initObChips();
+  const saved=localStorage.getItem('im_apikey');
+  if(saved){S.apiKey=saved;}
+  // 로그인 화면은 Firebase onAuthStateChanged가 자동으로 제어
+});
+</script>
+</body>
+</html>
